@@ -6,7 +6,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-TAG="${SSH_ORIGINAL_COMMAND:-${1:-latest}}"
+# Over SSH (the CI key) the tag must be sent explicitly; run locally
+# (e.g. sudo -u deploy ~/portfolio/deploy.sh <sha>) it defaults to "latest".
+if [[ -n "${SSH_CONNECTION:-}" ]]; then
+  TAG="${SSH_ORIGINAL_COMMAND:-}"
+else
+  TAG="${1:-latest}"
+fi
 if [[ ! "$TAG" =~ ^([0-9a-f]{40}|latest)$ ]]; then
   echo "refusing: invalid image tag '$TAG'" >&2
   exit 1

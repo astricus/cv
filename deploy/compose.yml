@@ -1,12 +1,11 @@
-# Runs on the server in ~/portfolio (copied there once, see deploy/README.md).
+# Runs on the server in /home/deploy/portfolio, driven by deploy.sh.
 services:
   portfolio:
     image: ghcr.io/astricus/cv:${IMAGE_TAG:-latest}
     container_name: portfolio
     restart: unless-stopped
-    # only reachable from the server itself; the reverse proxy forwards to it
-    ports:
-      - "127.0.0.1:${PORTFOLIO_PORT:-3000}:3000"
+    # no published ports: Nginx Proxy Manager reaches it as portfolio:3000
+    # over the shared "internal" network
     read_only: true
     tmpfs:
       - /tmp
@@ -22,3 +21,8 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+networks:
+  default:
+    external: true
+    name: internal
