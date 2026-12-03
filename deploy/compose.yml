@@ -1,0 +1,28 @@
+# Runs on the server in /home/deploy/portfolio, driven by deploy.sh.
+services:
+  portfolio:
+    image: ghcr.io/astricus/cv:${IMAGE_TAG:-latest}
+    container_name: portfolio
+    restart: unless-stopped
+    # no published ports: Nginx Proxy Manager reaches it as portfolio:3000
+    # over the shared "internal" network
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  default:
+    external: true
+    name: internal
